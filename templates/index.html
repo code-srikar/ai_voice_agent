@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>AI Voice Agent – Conversation</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #050816;
+        --panel: #0f172a;
+        --accent: #22c55e;
+        --accent-soft: rgba(34, 197, 94, 0.15);
+        --text: #e5e7eb;
+        --muted: #9ca3af;
+        --danger: #f97373;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+        background: radial-gradient(circle at top, #1e293b 0, #020617 55%);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: stretch;
+      }
+
+      .app {
+        width: 100%;
+        max-width: 900px;
+        padding: 24px 16px;
+      }
+
+      .card {
+        background: linear-gradient(145deg, #020617, #020617, #020617);
+        border-radius: 20px;
+        border: 1px solid rgba(148, 163, 184, 0.2);
+        padding: 20px;
+        box-shadow: 0 24px 60px rgba(15, 23, 42, 0.8);
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .title {
+        font-size: 1.4rem;
+        font-weight: 600;
+      }
+
+      .badge {
+        font-size: 0.8rem;
+        color: var(--accent);
+        background: var(--accent-soft);
+        border-radius: 999px;
+        padding: 4px 10px;
+      }
+
+      .subtitle {
+        font-size: 0.9rem;
+        color: var(--muted);
+      }
+
+      .conversation {
+        height: 320px;
+        border-radius: 14px;
+        background: radial-gradient(circle at top left, #111827, #020617 55%);
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        padding: 12px;
+        overflow-y: auto;
+        font-size: 0.9rem;
+      }
+
+      .message {
+        margin-bottom: 10px;
+        display: flex;
+        gap: 8px;
+      }
+
+      .message:last-child {
+        margin-bottom: 0;
+      }
+
+      .message-role {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        min-width: 52px;
+      }
+
+      .bubble {
+        padding: 8px 10px;
+        border-radius: 12px;
+        max-width: 100%;
+        line-height: 1.4;
+      }
+
+      .bubble-user {
+        background: rgba(37, 99, 235, 0.1);
+        border: 1px solid rgba(59, 130, 246, 0.35);
+      }
+
+      .bubble-agent {
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+      }
+
+      .footer {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .status-line {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.8rem;
+        color: var(--muted);
+      }
+
+      .status-pill {
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(55, 65, 81, 0.9);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #4ade80;
+      }
+
+      .status-dot.error {
+        background: var(--danger);
+      }
+
+      .controls {
+        display: flex;
+        justify-content: center;
+        margin-top: 4px;
+      }
+
+      .record-btn {
+        position: relative;
+        padding: 10px 26px 10px 22px;
+        border-radius: 999px;
+        border: none;
+        background: radial-gradient(circle at 20% 0, #22c55e, #15803d);
+        color: white;
+        font-size: 0.95rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.45);
+        transition: transform 0.1s ease-out, box-shadow 0.25s ease-out,
+          filter 0.15s ease-out, opacity 0.15s ease-out;
+      }
+
+      .record-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        filter: brightness(1.05);
+        box-shadow: 0 0 0 6px rgba(34, 197, 94, 0.2);
+      }
+
+      .record-btn:active:not(:disabled) {
+        transform: translateY(0);
+        box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.4);
+      }
+
+      .record-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+
+      .record-icon {
+        width: 16px;
+        height: 16px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 2px solid rgba(248, 250, 252, 0.9);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .record-icon-inner {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: #f97316;
+        animation: pulse 1.4s ease-in-out infinite;
+      }
+
+      .record-btn.recording .record-icon-inner {
+        background: #f97373;
+        animation: pulse-strong 0.8s ease-in-out infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          opacity: 0.7;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.2);
+        }
+        100% {
+          opacity: 0.7;
+          transform: scale(1);
+        }
+      }
+
+      @keyframes pulse-strong {
+        0% {
+          opacity: 0.7;
+          transform: scale(1);
+        }
+        40% {
+          opacity: 1;
+          transform: scale(1.35);
+        }
+        100% {
+          opacity: 0.7;
+          transform: scale(1);
+        }
+      }
+
+      .hint {
+        font-size: 0.78rem;
+        color: var(--muted);
+        text-align: center;
+      }
+
+      @media (max-width: 640px) {
+        .card {
+          padding: 16px;
+        }
+        .conversation {
+          height: 260px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="card">
+        <div class="header">
+          <div>
+            <div class="title">AI Voice Agent</div>
+            <div class="subtitle">
+              Speak naturally • Agent remembers the conversation
+            </div>
+          </div>
+          <div class="badge">Session voice chat</div>
+        </div>
+
+        <div id="conversation" class="conversation"></div>
+
+        <div class="footer">
+          <div class="status-line">
+            <div class="status-pill" id="connection-pill">
+              <span class="status-dot" id="status-dot"></span>
+              <span id="status-text">Ready. Tap to start talking.</span>
+            </div>
+            <span id="session-label"></span>
+          </div>
+
+          <div class="controls">
+            <button id="record-btn" class="record-btn">
+              <span class="record-icon">
+                <span class="record-icon-inner"></span>
+              </span>
+              <span id="record-label">Start talking</span>
+            </button>
+          </div>
+
+          <div class="hint">
+            The agent will auto-listen after each reply. Refresh to start a new
+            session.
+          </div>
+        </div>
+      </div>
+
+      <!-- Hidden but functional audio -->
+      <audio id="agent-audio"></audio>
+    </div>
+
+    <script src="/static/main.js"></script>
+  </body>
+</html>
